@@ -1,0 +1,28 @@
+# Dependencies
+node_modules/
+
+# Environment variables (preserve .env.example)
+.env
+.env.local
+.env.*.local
+!.env.example
+
+# User uploads & local backups
+uploads/
+
+# Test & coverage artifacts
+coverage/
+.nyc_output/
+
+# Logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+logs/
+*.log
+
+# OS & IDE files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

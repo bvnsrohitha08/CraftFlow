@@ -1,0 +1,30 @@
+:root {
+  --cf-bg-main: #F8FCFA;
+  --cf-teal: #287D78;
+  --cf-teal-hover: #206963;
+  --cf-teal-light: #E6F4F1;
+  --cf-mint: #D7ECE6;
+  --cf-mint-subtle: #EAF5F1;
+  --cf-coral: #ED947E;
+  --cf-coral-strong: #D15B44;
+  --cf-coral-bg: #FCEBE5;
+  --cf-card: #FFFFFF;
+  --cf-text-primary: #263D3B;
+  --cf-text-secondary: #647872;
+  --cf-border: #DCE8E4;
+
+  --cf-success: #1F7A5A;
+  --cf-success-bg: #E6F5EE;
+  --cf-warning: #B4690E;
+  --cf-warning-bg: #FEF5E7;
+  --cf-error: #C0392B;
+  --cf-error-bg: #FDEDEC;
+  --cf-info: #246B82;
+  --cf-info-bg: #E8F4F8;
+
+  --cf-font-display: 'Playfair Display', Georgia, 'Times New Roman', serif;
+  --cf-font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+
+  --cf-shadow-card: 0 2px 10px rgba(38, 61, 59, 0.05), 0 1px 2px rgba(38, 61, 59, 0.04);
+  --cf-shadow-elevated: 0 10px 30px rgba(38, 61, 59, 0.10);
+}

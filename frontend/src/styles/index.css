@@ -1,0 +1,83 @@
+@import './tokens.css';
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html,
+  body {
+    background-color: var(--cf-bg-main);
+    color: var(--cf-text-primary);
+    font-family: var(--cf-font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1,
+  .font-display-heading {
+    font-family: var(--cf-font-display);
+  }
+
+  *:focus-visible {
+    outline: 2px solid var(--cf-teal);
+    outline-offset: 2px;
+  }
+}
+
+@layer components {
+  /* Fixed viewport-sized watercolor canvas shared by Dashboard and WorkspaceLayout.
+     --cf-header-height aligns the top edge cleanly beneath the stationary TopHeader. */
+  .cf-watercolor-wash {
+    position: fixed;
+    z-index: -1;
+    pointer-events: none;
+    inset: var(--cf-header-height, 64px) 0 0;
+    background: url('/images/craftflow-watercolor/dashboard-canvas.png') center top / 100% 100% no-repeat;
+  }
+
+  @media (max-width: 767px) {
+    .cf-watercolor-wash {
+      background-size: auto 100%;
+      background-position: left top;
+    }
+  }
+
+  /* Seamless radial edge feathering for watercolor craft illustrations on light mint panels */
+  .cf-illustration-blend {
+    -webkit-mask-image: radial-gradient(ellipse 70% 72% at 50% 50%, #000 44%, transparent 88%);
+    mask-image: radial-gradient(ellipse 70% 72% at 50% 50%, #000 44%, transparent 88%);
+    mix-blend-mode: multiply;
+  }
+
+  .cf-hero-illustration-blend {
+    -webkit-mask-image: radial-gradient(ellipse 74% 76% at 53% 52%, #000 44%, transparent 84%);
+    mask-image: radial-gradient(ellipse 74% 76% at 53% 52%, #000 44%, transparent 84%);
+    mix-blend-mode: multiply;
+  }
+}
+
+@layer utilities {
+  .cf-scrollbar::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  .cf-scrollbar::-webkit-scrollbar-thumb {
+    background-color: #c7dcd6;
+    border-radius: 9999px;
+  }
+
+  @keyframes cfFadeUp {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  .cf-animate-fade-up {
+    animation: cfFadeUp 0.45s ease-out both;
+  }
+}

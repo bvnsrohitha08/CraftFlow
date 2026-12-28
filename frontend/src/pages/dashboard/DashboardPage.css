@@ -1,0 +1,208 @@
+/* Scoped to the live dashboard; other module layouts are unchanged. */
+.cfr-shell {
+  --cfr-gutter: clamp(16px, 4.2vw, 80px);
+  --cfr-gap: 15px;
+  --cfr-hero-height: 180px;
+  --cfr-card-shadow: 0 3px 9px rgba(38, 85, 75, .075), 0 1px 2px rgba(38, 85, 75, .04);
+  min-height: 100dvh;
+  position: relative;
+  isolation: isolate;
+  overflow-x: clip;
+  color: var(--cf-text-primary);
+  background: #F8FCFA;
+}
+.cfr-shell > header > div {
+  width: calc(100% - 2 * var(--cfr-gutter));
+  max-width: 1600px;
+  padding-inline: 0;
+  height: 62px;
+}
+/* Organic pigment texture and edge foliage are painted into a dedicated asset,
+   not approximated by CSS geometry. Its fixed art area adds no layout height. */
+.cfr-wash {
+  --cf-header-height: 62px;
+}
+.cfr-main {
+  position: relative;
+  width: calc(100% - 2 * var(--cfr-gutter));
+  max-width: 1600px;
+  margin: 0 auto;
+  padding: 0 0 26px;
+  min-width: 0;
+}
+.cfr-content { display: flex; flex-direction: column; gap: var(--cfr-gap); }
+.cfr-error, .cfr-content[aria-busy] { margin-top: 18px; }
+.cfr-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 34%) auto;
+  align-items: center;
+  column-gap: clamp(12px, 2vw, 28px);
+  min-height: var(--cfr-hero-height);
+  padding: 0 7px;
+  margin-bottom: calc(-1 * var(--cfr-gap) + 4px);
+}
+.cfr-greeting { min-width: 0; }
+.cfr-greeting h1 {
+  font: 700 clamp(31px, 2.9vw, 43px)/1.17 var(--cf-font-display);
+  color: #174B46;
+  letter-spacing: -1.3px;
+  overflow-wrap: anywhere;
+}
+.cfr-greeting h1 span { display: inline-block; font-size: .72em; letter-spacing: normal; vertical-align: top; }
+.cfr-greeting p { margin-top: 6px; font-size: 15px; line-height: 1.5; color: #46625E; }
+.cfr-greeting-rule { width: 60px; height: 3px; border-radius: 9px; background: var(--cf-coral); margin-top: 9px; }
+.cfr-hero-art {
+  display: block;
+  width: 100%;
+  height: calc(var(--cfr-hero-height) - 8px);
+  object-fit: contain;
+  object-position: center;
+  pointer-events: none;
+  user-select: none;
+}
+.cfr-new-order {
+  display: inline-flex; white-space: nowrap; align-items: center; justify-content: center;
+  gap: 8px; padding: 0 21px; min-height: 43px;
+  border-radius: 999px; background: var(--cf-teal); color: #fff;
+  font-size: 14px; font-weight: 600;
+  box-shadow: 0 3px 9px rgba(40,125,120,.21);
+  transition: background .15s;
+}
+.cfr-new-order:hover { background: var(--cf-teal-hover); }
+.cfr-new-order:focus-visible { outline: 2px solid var(--cf-teal); outline-offset: 3px; }
+.cfr-kpis > section { gap: var(--cfr-gap); }
+.cfr-kpis > section > a {
+  padding: 13px 15px;
+  min-height: 96px;
+  display: flex;
+  align-items: center;
+  border-radius: 16px;
+  box-shadow: var(--cfr-card-shadow);
+}
+.cfr-kpis > section > a > div { width: 100%; gap: 15px; }
+.cfr-kpis > section > a > svg:first-child { opacity: .56; height: 24px; }
+.cfr-kpis > section > a > svg:nth-child(2) { opacity: .86; width: 76px; height: 58px; }
+.cfr-kpis > section > a > div > div > p:nth-child(2) { font-size: 27px; line-height: 1.16; }
+.cfr-primary { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--cfr-gap); align-items: stretch; }
+.cfr-primary > div, .cfr-recent > section, .cfr-quick > section, .cfr-secondary > div {
+  box-shadow: var(--cfr-card-shadow);
+  border-color: #DCEAE4;
+  border-radius: 16px;
+}
+.cfr-primary > div { padding: 12px 20px 13px; min-height: 181px; }
+.cfr-primary h2, .cfr-recent h2 { font-size: 20px; line-height: 1.25; }
+.cfr-overview > div:first-child, .cfr-attention > div:first-child > div:first-child {
+  flex-wrap: wrap;
+  row-gap: 5px;
+}
+.cfr-overview > div:nth-child(2) { margin-block: 0; gap: 22px; }
+.cfr-overview > div:nth-child(2) > div:nth-child(2) { align-self: center; }
+.cfr-attention a { min-width: 0; }
+.cfr-attention a p { white-space: normal; overflow-wrap: anywhere; }
+.cfr-attention a > div { min-width: 0; }
+.cfr-attention a > div:last-child { flex-shrink: 0; }
+.cfr-recent > section > div:first-child { border-bottom: 0; padding: 10px 20px 8px; }
+.cfr-recent > section > div:has(> table) { margin-inline: 17px; margin-bottom: 6px; }
+.cfr-recent table thead tr { background: #E6F3EE; border-bottom: 0; }
+.cfr-recent table th { padding: 6px 12px; text-transform: none; letter-spacing: 0; font-size: 12px; color: #415852; }
+.cfr-recent table th:first-child { border-radius: 8px 0 0 8px; }
+.cfr-recent table th:last-child { border-radius: 0 8px 8px 0; }
+.cfr-recent table td { padding: 9px 12px; }
+.cfr-recent table td:first-child { font-size: 13px; }
+.cfr-quick > section { padding: 8px 20px; gap: 10px; min-height: 51px; }
+.cfr-quick h2 { font-size: 19px; }
+.cfr-quick a { min-height: 34px; padding: 6px 13px; }
+.cfr-secondary { gap: var(--cfr-gap); }
+.cfr-secondary > div { min-width: 0; }
+.cfr-secondary h2 { overflow-wrap: anywhere; }
+@media (min-width: 1024px) and (max-height: 820px) {
+  .cfr-shell { --cfr-hero-height: 156px; --cfr-gap: 12px; }
+  .cfr-shell > header > div { height: 58px; }
+  .cfr-wash { --cf-header-height: 58px; }
+  .cfr-kpis > section > a { min-height: 89px; padding-block: 10px; }
+  .cfr-primary > div { min-height: 166px; padding-block: 10px; }
+}
+@media (min-width: 1024px) and (max-height: 720px) {
+  .cfr-shell { --cfr-hero-height: 137px; --cfr-gap: 11px; }
+  .cfr-greeting h1 { font-size: clamp(30px, 2.6vw, 38px); }
+  .cfr-kpis > section > a { min-height: 82px; padding-block: 9px; }
+  .cfr-primary > div { min-height: 158px; padding-block: 9px; }
+}
+@media (max-width: 1023px) {
+  .cfr-shell { --cfr-hero-height: 155px; --cfr-gap: 13px; --cfr-gutter: 24px; }
+  .cfr-primary { grid-template-columns: minmax(0, 1fr); }
+  .cfr-primary > div { min-height: 0; }
+  .cfr-greeting h1 { font-size: 32px; }
+  .cfr-hero { grid-template-columns: minmax(0, 1fr) minmax(0, 32%) auto; gap: 12px; }
+  .cfr-new-order { padding-inline: 15px; }
+  .cfr-recent table td, .cfr-recent table th { padding-inline: 7px; font-size: 11.5px; }
+  .cfr-recent table td:first-child { font-size: 11.5px; }
+  .cfr-recent table td:nth-child(2), .cfr-recent table td:nth-child(3) { max-width: 130px; }
+}
+@media (max-width: 767px) {
+  .cfr-shell { --cfr-gutter: 15px; --cfr-gap: 13px; --cfr-hero-height: 124px; }
+  .cfr-shell > header > div { height: 58px; min-width: 0; }
+  .cfr-wash { --cf-header-height: 58px; }
+  .cfr-hero { grid-template-columns: minmax(0, 1fr) 36%; grid-template-rows: auto auto; align-items: center; column-gap: 4px; row-gap: 8px; padding: 13px 0 6px; min-height: 0; }
+  .cfr-greeting { grid-column: 1; grid-row: 1; }
+  .cfr-greeting h1 { font-size: clamp(22px, 5.9vw, 30px); letter-spacing: -.55px; }
+  .cfr-greeting p { font-size: 12px; line-height: 1.45; }
+  .cfr-greeting-rule { width: 41px; margin-top: 6px; }
+  .cfr-hero-art { grid-column: 2; grid-row: 1 / 3; height: 134px; }
+  .cfr-new-order { grid-column: 1; grid-row: 2; justify-self: start; font-size: 12px; min-height: 39px; padding-inline: 15px; }
+  .cfr-kpis > section { gap: 10px; }
+  .cfr-kpis > section > a { min-height: 92px; padding: 10px; }
+  .cfr-kpis > section > a > div { gap: 8px; }
+  .cfr-kpis > section > a > svg:nth-child(2) { width: 50px; height: 39px; opacity: .62; }
+  .cfr-kpis > section > a > div > div > p:nth-child(2) { font-size: 20px; }
+  .cfr-primary > div { padding: 13px; }
+  .cfr-primary h2, .cfr-recent h2 { font-size: 18px; }
+  .cfr-overview > div:nth-child(2) { flex-direction: row; flex-wrap: wrap; gap: 12px; }
+  .cfr-overview > div:nth-child(2) > div:nth-child(2) { min-width: 120px; }
+  .cfr-recent > section > div:first-child { padding: 12px 14px 8px; }
+  .cfr-quick > section { padding: 12px 14px; gap: 12px; }
+  .cfr-quick a { min-height: 38px; }
+}
+@media (max-width: 359px) {
+  .cfr-shell { --cfr-gutter: 12px; --cfr-gap: 12px; }
+  .cfr-greeting h1 { font-size: 22px; }
+  .cfr-hero { grid-template-columns: minmax(0, 1fr) 33%; }
+  .cfr-hero-art { height: 115px; }
+  .cfr-kpis > section { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .cfr-kpis > section > a { padding: 9px 7px; }
+  .cfr-kpis > section > a > div { gap: 6px; }
+  .cfr-kpis > section > a > div > span { width: 29px; height: 29px; }
+  .cfr-kpis > section > a > div > div > p:nth-child(2) { font-size: 18px; }
+  .cfr-overview > div:nth-child(2) { justify-content: center; }
+  .cfr-overview > div:nth-child(2) > div:nth-child(2) { min-width: 100%; }
+}
+/* Match the reference's broad, low horizontal craft composition, with all
+   brush tips, hoop, yarn and leaves visible. The actual generated PNG is 2.3:1. */
+@media (min-width: 1024px) {
+  .cfr-hero-art { transform: translateY(1px); }
+}
+@media (max-width: 767px) {
+  .cfr-hero { grid-template-columns: minmax(0, 1fr) 43%; }
+  .cfr-hero-art { height: auto; max-height: 150px; transform: scale(1.06); }
+}
+
+/* Repaint the tiny KPI accents in the same watercolor medium as the hero. */
+.cfr-kpis > section > a { isolation: isolate; }
+.cfr-kpis > section > a > svg:nth-child(2) { display: none; }
+.cfr-kpis > section > a::after {
+  content: '';
+  position: absolute;
+  pointer-events: none;
+  right: 3px;
+  bottom: 1px;
+  width: 62px;
+  height: 55px;
+  z-index: 0;
+  background: url('/images/craftflow-watercolor/card-sprig.png') 61% 65% / 110px auto no-repeat;
+  opacity: .82;
+}
+.cfr-kpis > section > a:nth-child(2)::after { filter: hue-rotate(-125deg) saturate(.9); }
+.cfr-kpis > section > a:nth-child(3)::after { filter: hue-rotate(38deg) saturate(.7); }
+@media (max-width: 767px) {
+  .cfr-kpis > section > a::after { width: 41px; height: 36px; background-size: 75px auto; opacity: .65; }
+}

@@ -1,0 +1,51 @@
+# Dependencies
+node_modules/
+
+# Build outputs
+dist/
+build/
+
+# Environment variables (preserve .env.example templates)
+.env
+.env.local
+.env.*.local
+**/.env
+**/.env.local
+**/.env.*.local
+!.env.example
+!**/.env.example
+
+# User uploads & local backups
+backend/uploads/
+uploads/
+craftflow-backups/
+
+# Logs & debug output
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Test & coverage artifacts
+coverage/
+.nyc_output/
+test-results/
+playwright-report/
+
+# Obsolete local development checkpoints & legacy ZIP-update artifacts (kept locally, excluded from Git)
+STEP_*_CHECKPOINT.md
+WATERCOLOUR_UPDATE_CHECKPOINT.md
+UPDATE_AND_START.cmd
+START_HERE.txt
+scripts/Update-and-Start.ps1
+
+# OS & IDE files
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+*.swp
+*.swo
