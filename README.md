@@ -64,8 +64,8 @@ CraftFlow/
 
 ## Prerequisites
 
-- **Node.js** v18+ (LTS recommended; verified on Node.js v24)
-- **npm** v9+
+- **Node.js** `>= 22.0.0` (Node 22 LTS recommended; pinned in `package.json` `engines` for Mongoose 9 compatibility)
+- **npm** v10+
 - **MongoDB Atlas** cluster (or a running local MongoDB instance on `127.0.0.1:27017`)
 
 ---
@@ -73,14 +73,15 @@ CraftFlow/
 ## MongoDB Atlas Configuration
 
 1. Create a cluster in [MongoDB Atlas](https://www.mongodb.com/atlas) (e.g., `CraftFlowCluster`).
-2. Under **Database Access**, create a database user with read/write permissions.
-3. Under **Network Access**, add your current IP address to the IP Access List.
-4. Copy your connection string and include the `/craftflow` database path before the `?` query string:
+2. Under **Database Access**, create a **restricted database user** with `readWrite` permission scoped **only** to your CraftFlow database (for example, `readWrite@craftflow` or `readWrite@craftflow_demo` — never grant `atlasAdmin` or cluster-wide roles to application credentials).
+3. For public demos or staging deployments, use a **separate database name** (e.g., `/craftflow_demo`) isolated from your personal or production studio database.
+4. Under **Network Access**, add your local IP for development (or `0.0.0.0/0` when deploying on Render's free tier, which uses dynamic outbound IPs).
+5. Copy your connection string and include the database path before the `?` query string:
    ```text
    mongodb+srv://<username>:<url-encoded-password>@<cluster-host>/craftflow?retryWrites=true&w=majority
    ```
    - **Special characters in passwords:** URL-encode reserved characters (for example, `@` → `%40`).
-   - **Windows DNS note:** If Node.js reports `querySrv ECONNREFUSED` when resolving `mongodb+srv://`, use Atlas's standard non-SRV multi-host connection string (`mongodb://shard-00-00...:27017,shard-00-01...:27017,shard-00-02...:27017/craftflow?ssl=true&replicaSet=...&authSource=admin`).
+   - **Windows DNS note:** If local Node.js on Windows reports `querySrv ECONNREFUSED` when resolving `mongodb+srv://`, use Atlas's standard non-SRV multi-host connection string (`mongodb://shard-00-00...:27017,shard-00-01...:27017,shard-00-02...:27017/craftflow?ssl=true&replicaSet=...&authSource=admin`). On Linux hosts like Render, `mongodb+srv://` works directly.
 
 ---
 
@@ -99,7 +100,9 @@ cp backend/.env.example backend/.env
 | `NODE_ENV` | Runtime mode (`development` or `production`) | `development` |
 | `JWT_SECRET` | Strong random secret (required; min 16 chars in production) | *(generate with `crypto.randomBytes(32).toString('hex')`)* |
 | `JWT_EXPIRES_IN` | JWT expiration duration | `7d` |
-| `CORS_ORIGIN` | Allowed frontend origin(s), comma-separated | `http://localhost:5173` |
+| `CORS_ORIGIN` | Allowed frontend origin(s), comma-separated (no trailing slash) | `http://localhost:5173` |
+| `STORAGE_DRIVER` | Reference image storage driver: `local` (dev disk) or `gridfs` (persistent MongoDB GridFS). Defaults to `gridfs` in `production`, `local` in `development`. | `local` |
+| `TRUST_PROXY` | Optional override to trust 1 reverse-proxy hop (`1`/`true`). Automatically enabled when `NODE_ENV=production`. | *(auto in prod)* |
 | `CRAFTFLOW_TIMEZONE` | IANA timezone for deadlines & reminders | `Asia/Kolkata` |
 | `CRAFTFLOW_REMINDERS_ENABLED` | Enable background reminder scheduler | `true` |
 | `CRAFTFLOW_REMINDER_INTERVAL_MINUTES` | Scheduler polling interval (minutes) | `15` |
@@ -143,6 +146,43 @@ npm run dev
 Open **http://localhost:5173** and create your first artisan owner account directly via **Get Started** (`/signup`).
 
 > **Windows Shortcut:** You can also launch both servers via `START_CRAFTFLOW.cmd` once dependencies and `.env` files are configured.
+
+---
+
+## Production Deployment (Vercel + Render + MongoDB Atlas)
+
+### 1. Backend on Render (Web Service)
+- **Root Directory:** `backend`
+- **Build Command:** `npm ci`
+- **Start Command:** `npm start`
+- **Health Check Path:** `/api/health`
+- **Environment Variables:**
+  - `NODE_ENV=production` *(enables HSTS, error redaction, single-hop `trust proxy` for rate limiting, strict JWT validation, and defaults `STORAGE_DRIVER` to `gridfs`)*
+  - `NODE_VERSION=22`
+  - `MONGO_URI=<Atlas connection string with dedicated DB path, e.g. /craftflow_demo>`
+  - `JWT_SECRET=<fresh 64-character random hex secret — never reuse local dev secrets>`
+  - `JWT_EXPIRES_IN=7d`
+  - `CORS_ORIGIN=https://<your-app>.vercel.app` *(exact origin, no trailing slash; comma-separate additional origins)*
+  - `STORAGE_DRIVER=gridfs`
+  - `CRAFTFLOW_TIMEZONE=Asia/Kolkata`
+  - `CRAFTFLOW_REMINDERS_ENABLED=true`
+  - `CRAFTFLOW_REMINDER_INTERVAL_MINUTES=15`
+  - `CRAFTFLOW_REMINDER_TIME=09:00`
+  - `BODY_SIZE_LIMIT=100kb`
+  - Do **not** set `SEED_OWNER_*` variables in production.
+
+> **Reference Image Storage & Atlas M0 (512 MB) Free Tier:** In production (`STORAGE_DRIVER=gridfs`), reference images are stored persistently in the MongoDB `referenceImages` GridFS bucket so they survive Render restarts and redeploys. Because Atlas M0 provides `512 MB` total storage, keep uploaded reference images reasonably sized (validation enforces up to `5 MB` per image and per-order/per-item caps) and monitor Atlas storage usage as orders grow.
+>
+> **Render Free Tier Cold Starts & Reminders:** Render free services spin down after 15 minutes of inactivity and may take 30–60 seconds to wake. The frontend API client uses a `60s` timeout to handle cold starts cleanly, and the reminder scheduler runs an immediate catch-up evaluation on startup so in-app reminders recover automatically when the service wakes.
+
+### 2. Frontend on Vercel
+- **Root Directory:** `frontend`
+- **Framework Preset:** `Vite`
+- **Build Command:** `npm run build`
+- **Output Directory:** `dist`
+- **SPA Routing:** Configured via `frontend/vercel.json` (rewrites all routes to `/index.html` so deep-link refreshes work).
+- **Environment Variables:**
+  - `VITE_API_BASE_URL=https://<your-render-service>.onrender.com/api`
 
 ---
 

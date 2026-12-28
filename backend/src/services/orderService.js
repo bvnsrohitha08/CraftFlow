@@ -38,7 +38,7 @@ import {
   evaluateScheduleConflict,
   normalizeProductionSchedule,
 } from '../utils/calendar.js';
-import { storageAdapter } from '../storage/localStorageAdapter.js';
+import { storageAdapter } from '../storage/storageAdapter.js';
 import {
   MAX_ITEM_REFERENCE_IMAGES,
   MAX_ORDER_REFERENCE_IMAGES,
@@ -1368,7 +1368,7 @@ export const createOrder = async (
   const { validatedOrderFiles, validatedItemFilesByIndex } =
     prepareUploadedImagesForCreate(uploadedFiles, items.length, orderData);
 
-  const savedStorageKeys = [];
+  const savedStorageEntries = [];
   let createdInlineCustomerId = null;
   let appendedAddressToExistingCustomer = null;
   let order;
@@ -1380,8 +1380,12 @@ export const createOrder = async (
         ownerId,
         buffer: imgFile.buffer,
         ext: imgFile.ext,
+        mimeType: imgFile.mimeType,
       });
-      savedStorageKeys.push(saved.storageKey);
+      savedStorageEntries.push({
+        storageKey: saved.storageKey,
+        storageDriver: saved.storageDriver,
+      });
       orderReferenceImages.push({
         storageDriver: saved.storageDriver,
         storageKey: saved.storageKey,
@@ -1403,8 +1407,12 @@ export const createOrder = async (
           ownerId,
           buffer: imgFile.buffer,
           ext: imgFile.ext,
+          mimeType: imgFile.mimeType,
         });
-        savedStorageKeys.push(saved.storageKey);
+        savedStorageEntries.push({
+          storageKey: saved.storageKey,
+          storageDriver: saved.storageDriver,
+        });
         itemRefs.push({
           storageDriver: saved.storageDriver,
           storageKey: saved.storageKey,
@@ -1569,8 +1577,8 @@ export const createOrder = async (
       await persistDocs(null);
     }
   } catch (err) {
-    // Rollback disk files, inline created customer, and any appended address on failure
-    await storageAdapter.deleteFilesBestEffort(savedStorageKeys);
+    // Rollback stored files, inline created customer, and any appended address on failure
+    await storageAdapter.deleteFilesBestEffort(savedStorageEntries);
 
     if (createdInlineCustomerId && !supportsMongoTransactions()) {
       try {
@@ -2844,15 +2852,21 @@ export const deleteOrderById = async (ownerId, orderId) => {
     );
   }
 
-  const storageKeysToDelete = [
-    ...(order.referenceImages || []).map((img) => img.storageKey),
+  const storageEntriesToDelete = [
+    ...(order.referenceImages || []).map((img) => ({
+      storageKey: img.storageKey,
+      storageDriver: img.storageDriver,
+    })),
     ...(order.items || []).flatMap((item) =>
-      (item.referenceImages || []).map((img) => img.storageKey)
+      (item.referenceImages || []).map((img) => ({
+        storageKey: img.storageKey,
+        storageDriver: img.storageDriver,
+      }))
     ),
-  ].filter(Boolean);
+  ].filter((entry) => Boolean(entry.storageKey));
 
   await Order.deleteOne({ _id: order._id, ownerId });
-  await storageAdapter.deleteFilesBestEffort(storageKeysToDelete);
+  await storageAdapter.deleteFilesBestEffort(storageEntriesToDelete);
   await safeResolveAllOrderNotifications(ownerId, order._id, 'Order permanently deleted');
   return { id: order._id.toString() };
 };
@@ -2940,7 +2954,7 @@ export const addOrderReferenceImagesById = async (
     caption: sanitizeImageCaption(captionList[idx] ?? ''),
   }));
 
-  const savedStorageKeys = [];
+  const savedStorageEntries = [];
   const previousCount = currentImages.length;
 
   try {
@@ -2950,8 +2964,12 @@ export const addOrderReferenceImagesById = async (
         ownerId,
         buffer: imgFile.buffer,
         ext: imgFile.ext,
+        mimeType: imgFile.mimeType,
       });
-      savedStorageKeys.push(saved.storageKey);
+      savedStorageEntries.push({
+        storageKey: saved.storageKey,
+        storageDriver: saved.storageDriver,
+      });
       newSubdocs.push({
         storageDriver: saved.storageDriver,
         storageKey: saved.storageKey,
@@ -2999,7 +3017,7 @@ export const addOrderReferenceImagesById = async (
     applyCustomerFacingRevisionReset(order);
     await saveOrderAtomically(order);
   } catch (err) {
-    await storageAdapter.deleteFilesBestEffort(savedStorageKeys);
+    await storageAdapter.deleteFilesBestEffort(savedStorageEntries);
     throw err;
   }
 
@@ -3090,7 +3108,7 @@ export const removeOrderReferenceImageById = async (
 
   // Delete stored file only after MongoDB reference removal succeeds
   try {
-    await storageAdapter.deleteFile(removedImage.storageKey);
+    await storageAdapter.deleteFile(removedImage.storageKey, removedImage.storageDriver);
   } catch (err) {
     console.error(`Failed to delete reference image file ${removedImage.storageKey}: ${err.message}`);
   }
@@ -3127,7 +3145,10 @@ export const getOrderReferenceImageFileById = async (ownerId, orderId, imageId) 
   }
 
   try {
-    const buffer = await storageAdapter.readFileBuffer(foundImage.storageKey);
+    const buffer = await storageAdapter.readFileBuffer(
+      foundImage.storageKey,
+      foundImage.storageDriver
+    );
     return {
       buffer,
       mimeType: foundImage.mimeType,

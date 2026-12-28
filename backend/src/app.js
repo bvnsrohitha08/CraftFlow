@@ -59,6 +59,14 @@ export const createApp = ({
   const app = express();
 
   app.disable('x-powered-by');
+  if (
+    process.env.NODE_ENV === 'production' ||
+    process.env.TRUST_PROXY === '1' ||
+    process.env.TRUST_PROXY === 'true'
+  ) {
+    // Trust the single reverse-proxy hop (e.g. Render) so req.ip reflects the real client IP
+    app.set('trust proxy', 1);
+  }
   app.use(securityHeaders);
   app.use(cors(buildCorsOptions(corsOrigin)));
   app.use(express.json({ limit: bodyLimit }));

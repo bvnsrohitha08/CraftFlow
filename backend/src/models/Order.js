@@ -116,7 +116,7 @@ const referenceImageSchema = new mongoose.Schema(
     storageDriver: {
       type: String,
       required: true,
-      enum: ['local'],
+      enum: ['local', 'gridfs'],
       default: 'local',
     },
     storageKey: {

@@ -52,12 +52,13 @@ CRAFTFLOW_REMINDERS_ENABLED=true
 CRAFTFLOW_REMINDER_INTERVAL_MINUTES=15
 CRAFTFLOW_REMINDER_TIME=09:00
 CORS_ORIGIN=http://localhost:5173
+STORAGE_DRIVER=local
 BODY_SIZE_LIMIT=100kb
 AUTH_RATE_LIMIT_MAX=100
 AUTH_RATE_LIMIT_WINDOW_MS=900000
 ```
 
-Startup validation (`src/config/env.js`) requires a non-empty `JWT_SECRET` (and enforces a non-placeholder `>= 16`-char secret plus `MONGO_URI` in `NODE_ENV=production`) and validates `CRAFTFLOW_TIMEZONE`.
+Startup validation (`src/config/env.js`) requires a non-empty `JWT_SECRET` (and enforces a non-placeholder `>= 16`-char secret plus `MONGO_URI` in `NODE_ENV=production`), validates `CRAFTFLOW_TIMEZONE`, and validates `STORAGE_DRIVER` (`local` or `gridfs`, defaulting to `gridfs` in `production` for persistent Render + Atlas deployments and `local` in development).
 
 ---
 

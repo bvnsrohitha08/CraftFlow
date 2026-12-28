@@ -60,9 +60,15 @@ export const validateEnv = () => {
     throw new Error(`Invalid CRAFTFLOW_TIMEZONE "${timeZone}"`);
   }
 
+  const rawStorageDriver = String(process.env.STORAGE_DRIVER || '').trim().toLowerCase();
+  if (rawStorageDriver && rawStorageDriver !== 'local' && rawStorageDriver !== 'gridfs') {
+    throw new Error(`Invalid STORAGE_DRIVER "${rawStorageDriver}" (expected "local" or "gridfs")`);
+  }
+
   return {
     nodeEnv,
     timeZone,
     corsAllowlist: parseCorsAllowlist(),
+    storageDriver: rawStorageDriver || (nodeEnv === 'production' ? 'gridfs' : 'local'),
   };
 };
